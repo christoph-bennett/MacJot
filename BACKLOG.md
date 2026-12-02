@@ -4,7 +4,13 @@ Ideas and requirements not yet built. New items go to **Inbox**; when triaged th
 
 ## Inbox
 
+- **Make ⌥⌘I (Show Invisibles) discoverable.** MacJot is an accessory app, so the menu bar that lists the shortcut is never shown, and no control in the Capture Panel hints at it. Split off from the ⌥⌘P decision of 2026-12-02 because there is no UI element to attach a hint to.
+
 ## Planned
+
+Decided 2026-12-02 (grilled):
+
+- **Make ⌥⌘P (Note Metadata) discoverable.** MacJot is an accessory app, so View › Show Note Metadata ⌥⌘P is never visible; the shortcut was only in the README. The Frontmatter Section's whole header row gets a tooltip that follows the state ("Show Note Metadata (⌥⌘P)" / "Hide Note Metadata (⌥⌘P)"), the same pattern as the sidebar button. The Settings explanation under "Expand when a note opens" adds "Press ⌥⌘P to show or hide it." The tooltip is suspended with the others when the panel closes, so no ghost tooltip returns. Not in the `⋯` menu (Note actions are file actions, and the button is disabled for a Draft); no always-visible hint in the row. Spec 0003. → ticket 56
 
 Decided 2026-11-17 (grilled):
 
