@@ -593,6 +593,7 @@ final class CapturePanelController: NSObject, NSWindowDelegate, NSTextViewDelega
     private func show() {
         if !panel.isVisible { keepOnScreen() }
         tooltips.restore()
+        (textView as? EditorTextView)?.headerToolTipSuspended = false  // a rect tooltip: not the Suspender's
         panel.level = .floating  // it may have stepped back behind another app
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(textView)
@@ -646,7 +647,7 @@ final class CapturePanelController: NSObject, NSWindowDelegate, NSTextViewDelega
             item.state = (textView.layoutManager as? EditorLayoutManager)?.showsInvisibles == true ? .on : .off
         }
         if item.action == #selector(toggleFrontmatter) {
-            item.title = frontmatterExpanded ? "Hide Note Metadata" : "Show Note Metadata"
+            item.title = NoteMetadataAction.title(expanded: frontmatterExpanded)
             return MarkdownEditing.frontmatterRange(in: textView.string) != nil
         }
         return true
@@ -941,6 +942,7 @@ final class CapturePanelController: NSObject, NSWindowDelegate, NSTextViewDelega
     /// The next summon starts without a stale search.
     func windowWillClose(_ notification: Notification) {
         tooltips.suspend(panel.contentView)  // no ghost tooltip from a timer that outlives the window
+        (textView as? EditorTextView)?.headerToolTipSuspended = true
         saveNoteListWidth()
         noteList.cancelSearch()
         cancelAutosave()

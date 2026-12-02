@@ -1,4 +1,5 @@
 import AppKit
+import JotCore
 
 /// MacJot never shows a menu bar of its own, but the main menu is what routes
 /// ⌘N, ⌃⌘S, ⌘C, ⌘V, ⌘Z, ⌘A, ⌘F (Find), ⌘W, ⌘, and ⌘Q to the panel, text view and
@@ -32,7 +33,7 @@ enum MainMenu {
         invisibles.keyEquivalentModifierMask = [.option, .command]
         invisibles.target = newNoteTarget
         // Greyed out in a Note without frontmatter; the title follows the state (`validateMenuItem`).
-        let frontmatter = view.addItem(withTitle: "Show Note Metadata", action: #selector(CapturePanelController.toggleFrontmatter),
+        let frontmatter = view.addItem(withTitle: NoteMetadataAction.title(expanded: false), action: #selector(CapturePanelController.toggleFrontmatter),
                                        keyEquivalent: "p")
         frontmatter.keyEquivalentModifierMask = [.option, .command]
         frontmatter.target = newNoteTarget

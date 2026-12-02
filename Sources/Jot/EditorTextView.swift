@@ -41,6 +41,28 @@ final class EditorTextView: NSTextView {
     /// The header row (or the chevron) was clicked.
     var onToggleFrontmatter: () -> Void = {}
 
+    /// The header row's tooltip names the toggle and its ⌥⌘P (spec 0003). Off while
+    /// the panel is closed: the Tooltip Suspender only restores plain tooltips, and a
+    /// rect left registered could still fire a ghost tooltip.
+    var headerToolTipSuspended = false {
+        didSet { if headerToolTipSuspended != oldValue { updateHeaderToolTip() } }
+    }
+    private var headerToolTip: (tag: NSView.ToolTipTag, rect: NSRect)?
+
+    /// Keeps the tooltip rect on the header row: frontmatter came or went, the
+    /// view was resized, or the text moved down.
+    private func updateHeaderToolTip() {
+        let rect = headerToolTipSuspended ? nil : headerRect()
+        guard rect != headerToolTip?.rect else { return }
+        if let headerToolTip { removeToolTip(headerToolTip.tag) }
+        headerToolTip = rect.map { (tag: addToolTip($0, owner: self, userData: nil), rect: $0) }
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        updateHeaderToolTip()
+    }
+
     /// Dimmed text on the first line while the Note is blank, e.g. that leaving
     /// it empty trashes it (ticket 25). Drawn, not part of the text.
     var hint: String? {
@@ -112,10 +134,12 @@ final class EditorTextView: NSTextView {
         return NSRect(x: bounds.minX, y: top, width: bounds.width, height: bottom - top)
     }
 
-    /// The header row alone.
+    /// The header row alone. Asks no layout of the text: also called from
+    /// `setFrameSize`, which NSTextView calls during layout.
     private func headerRect() -> NSRect? {
-        guard let rect = frontmatterRect() else { return nil }
-        return NSRect(x: rect.minX, y: rect.minY, width: rect.width, height: FrontmatterSection.headerHeight)
+        guard MarkdownEditing.frontmatterRange(in: string) != nil else { return nil }
+        return NSRect(x: bounds.minX, y: textContainerOrigin.y - FrontmatterSection.headerHeight,
+                      width: bounds.width, height: FrontmatterSection.headerHeight)
     }
 
     private func drawFrontmatterSection(in dirty: NSRect) {
@@ -208,6 +232,7 @@ final class EditorTextView: NSTextView {
     func refreshFrontmatterSpace() {
         invalidateTextContainerOrigin()
         needsDisplay = true
+        updateHeaderToolTip()
     }
 
     override func didChangeText() {
@@ -248,6 +273,14 @@ final class EditorTextView: NSTextView {
         let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         let rect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
         return rect.contains(inContainer) ? range.location : nil
+    }
+}
+
+extension EditorTextView: NSViewToolTipOwner {
+    /// Asked each time the tooltip appears, so it names what a click or ⌥⌘P does now.
+    func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint,
+              userData data: UnsafeMutableRawPointer?) -> String {
+        NoteMetadataAction.toolTip(expanded: frontmatterExpanded)
     }
 }
 

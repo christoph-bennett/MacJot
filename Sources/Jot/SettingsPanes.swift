@@ -263,7 +263,7 @@ struct EditorPane: View {
             Row("Note Metadata:") {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Expand when a note opens", isOn: $expandMetadata)
-                    Explanation(text: "The frontmatter block at the top of a note, like a Clip’s source.")
+                    Explanation(text: "The frontmatter block at the top of a note, like a Clip’s source. Press ⌥⌘P to show or hide it.")
                 }
             }
             Divider()
