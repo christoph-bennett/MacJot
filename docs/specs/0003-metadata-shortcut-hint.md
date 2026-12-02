@@ -1,6 +1,6 @@
 # Spec 0003: Note Metadata shortcut hint
 
-Status: ready-for-agent
+Status: done
 
 Vocabulary follows [GLOSSARY.md](../../GLOSSARY.md). Builds on the Frontmatter Section from [spec 0002](./0002-clips.md). No new ADR. Decided in a grilling on 2026-12-02.
 
@@ -30,7 +30,7 @@ When I rest the pointer on the Frontmatter Section's header row, a tooltip names
 
 - One source for the action's wording lives in JotCore: a function of the expanded state that returns "Show Note Metadata" or "Hide Note Metadata", and the same with " (⌥⌘P)" appended for the tooltip. The View menu item's state-dependent title and the header row tooltip both use it.
 - The editor's text view registers a tooltip rect over the header row only, and supplies the text when asked, so the text matches the expanded state when the tooltip appears. The rect is updated whenever the header row's frame changes: frontmatter appears or disappears, the section expands or collapses, or layout changes.
-- The Tooltip Suspender removes all tooltip rects from the panel's views when the panel closes but restores only plain and segment tooltips. The editor therefore re-registers the header row rect when the panel is shown again. The ghost-tooltip protection stays as it is.
+- The Tooltip Suspender handles only plain and segment tooltips; it never touches a tooltip rect. The editor therefore removes the header row rect when the panel closes and registers it again when the panel is shown. The ghost-tooltip protection stays as it is.
 - The Settings explanation under "Expand when a note opens" becomes: "The frontmatter block at the top of a note, like a Clip's source. Press ⌥⌘P to show or hide it."
 - The `⋯` Note actions menu doesn't get a metadata item: its items act on the Note's file, and the button is disabled for a Draft.
 - The header row's drawn text doesn't change.

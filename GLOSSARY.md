@@ -46,7 +46,7 @@ _Avoid_: Origin, provenance
 
 **Frontmatter Section**:
 The visually separate, collapsible block at the top of the editor that shows a Note's frontmatter; collapsed to one summary line unless Settings expands it on opening.
-_Avoid_: Properties, metadata panel, header
+_Avoid_: Properties, header
 
 **Clip Confirmation**:
 The brief pill-shaped overlay that says a Clip was added; how long it stays is set in Settings.

@@ -3,6 +3,9 @@ import AppKit
 /// Takes the tooltips off a window's views while it is closed and puts them back when it
 /// reopens. A tooltip timer that is still pending when the window closes (the pointer was over
 /// a view with a tooltip) can otherwise fire with no window on screen: a "ghost tooltip".
+/// Covers only plain `toolTip`s and segment tooltips. A tooltip rect registered with
+/// `addToolTip` is not covered: its view removes it on close and adds it back on show
+/// (as `EditorTextView.headerToolTipSuspended` does).
 @MainActor
 final class TooltipSuspender {
     private var viewTips: [(view: NSView, tip: String?)] = []

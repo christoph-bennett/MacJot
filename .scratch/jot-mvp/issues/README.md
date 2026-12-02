@@ -47,4 +47,4 @@ One file per ticket, each with its full description and acceptance criteria. Thi
 | 41 | [Faster in-memory search](41-faster-in-memory-search.md) | none | done |
 | 42 | [No tooltip on the status item](42-no-status-item-tooltip.md) | none | done |
 
-Statuses: `ready-for-agent` (can be picked up once its blockers are done) → `done` → `done` (checked by hand).
+Statuses: `ready-for-agent` (can be picked up once its blockers are done) → `done` (set only after the user's hand check).

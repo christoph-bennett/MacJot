@@ -5,6 +5,7 @@ Ideas and requirements not yet built. New items go to **Inbox**; when triaged th
 ## Inbox
 
 - **Make ⌥⌘I (Show Invisibles) discoverable.** MacJot is an accessory app, so the menu bar that lists the shortcut is never shown, and no control in the Capture Panel hints at it. Split off from the ⌥⌘P decision of 2026-12-02 because there is no UI element to attach a hint to.
+- **Editing the frontmatter loses its styling.** After an edit inside the expanded Frontmatter Section, the YAML looks like ordinary Note text: the section's special formatting is gone. Seen 2026-12-02 during the ticket 56 hand check. Steps to reproduce and the cause are not yet known.
 
 ## Planned
 

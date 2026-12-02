@@ -19,6 +19,6 @@ One file per ticket, each with its full description and acceptance criteria. Thi
 | 55 | [Sidebar button in the editor toolbar; `⋯` disabled for a Draft](55-sidebar-button-and-disabled-more-button.md) | none | done |
 | 56 | [Shortcut hint on the Frontmatter Section header](56-metadata-shortcut-hint.md) | none | done |
 
-Statuses: `ready-for-agent` (can be picked up once its blockers are done) → `done` → `done` (checked by hand).
+Statuses: `ready-for-agent` (can be picked up once its blockers are done) → `done` (set only after the user's hand check).
 
 Planned order for the rest: Images follow after a grilling that uses ticket 45's findings.

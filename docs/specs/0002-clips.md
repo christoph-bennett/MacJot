@@ -1,6 +1,6 @@
 # Spec 0002: Clips
 
-Status: ready-for-agent
+Status: done
 
 Vocabulary follows [GLOSSARY.md](../../GLOSSARY.md). Respects [ADR 0001](../adr/0001-markdown-files-are-source-of-truth.md), [ADR 0003](../adr/0003-filenames-follow-title.md), [ADR 0005](../adr/0005-keyboardshortcuts-for-hotkeys.md), [ADR 0008](../adr/0008-one-flat-notes-folder.md), and introduces [ADR 0010](../adr/0010-clips-carry-frontmatter.md) and [ADR 0011](../adr/0011-clips-are-read-through-the-pasteboard.md). Decided in a grilling on 2026-11-15.
 
