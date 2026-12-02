@@ -1,7 +1,7 @@
 import Foundation
 
 /// A row of the Note List: what identifies a Note at a glance.
-public struct NoteSummary: Equatable {
+public struct NoteSummary: Equatable, Sendable {
     public let url: URL
     /// The Title without its Markdown (`# **Plan**` → `Plan`); "Untitled" if there is none.
     public let title: String
