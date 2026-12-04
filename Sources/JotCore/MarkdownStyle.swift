@@ -215,13 +215,17 @@ public enum MarkdownStyle {
         isParagraphGap(at: location, in: text, codeBlocks: codeBlocks(in: text))
     }
 
-    /// As above, with the text's `codeBlocks(in:)` already found.
+    /// As above, with the text's `codeBlocks(in:)` already found. A blank line in
+    /// closed frontmatter is no gap (ticket 58): it is YAML, styled at full height,
+    /// and the line Return leaves after a key is where the next key gets typed.
     public static func isParagraphGap(at location: Int, in text: String, codeBlocks: [NSRange]) -> Bool {
         let ns = text as NSString
         guard location < ns.length else { return false }  // the empty last line
         let line = ns.lineRange(for: NSRange(location: location, length: 0))
         let blank = ns.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return blank && isParagraphGap(ns, blankLine: line, codeBlocks: codeBlocks)
+        guard blank, isParagraphGap(ns, blankLine: line, codeBlocks: codeBlocks) else { return false }
+        let frontmatterEnd = MarkdownEditing.frontmatterRange(in: text).map(NSMaxRange) ?? 0
+        return location >= frontmatterEnd
     }
 
     /// A blank line directly after a non-blank one, outside code blocks (code is

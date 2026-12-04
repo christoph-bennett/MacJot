@@ -42,10 +42,11 @@ A blank line inside the frontmatter no longer ends it as long as what follows st
   - there is none (the text ends in blank lines): the block stays open (still being typed);
   - anything else: the opening `---` is a horizontal line and the lines after it are the body, as today (the Title is then the first non-blank line after the `---`).
 - A blank line directly after the opening `---` always makes it a horizontal line, as today.
-- "Looks like YAML", for the first non-blank line after a blank line: `key:` followed by a space or the line end, with no space before the colon; or a line starting with a space or tab; or a line starting with `- `; or a line starting with `#`.
+- "Looks like YAML", for the first non-blank line after a blank line: `key:` followed by a space, a tab or the line end, with no whitespace or colon in the key (matches: `tags: work`, `tags:`, `created_at: x`; doesn't match: `created at: x`, `tags:work`, `og:title: x`, `: x`); or a line starting with a space or tab; or a line starting with `- `; or a line starting with `#`.
 - Lines without a blank line before them are not checked for YAML shape; the block reads as it does today.
 - Return inside the block (blank lines included) keeps ADR 0004's single line break; it follows from the block counting as frontmatter, with no change to the Return logic itself.
 - The styler, the Frontmatter Section, line numbers and the ⌥⌘P action need no change of their own: they ask for the frontmatter range.
+- A blank line inside closed frontmatter is no paragraph gap (ticket 58), so the cursor may rest there: the editor moves the cursor off gaps, which made the line Return leaves after a key unreachable.
 - `NoteStructure` gets a comment stating the rule and why (Return's fresh line is blank; a rule at the top must keep working).
 
 ## Testing Decisions

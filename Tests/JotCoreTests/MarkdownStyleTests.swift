@@ -79,6 +79,11 @@ struct MarkdownStyleTests {
         ("\nb", 0, false),              // a blank first line isn't a gap
         ("a\n\n", 2, true),
         ("a\n\n", 3, false),            // the new paragraph after Return
+        // Ticket 58: frontmatter lines are YAML, not paragraphs. The line Return
+        // leaves after a key is a place to type the next key.
+        ("---\na: b\n\n---\nT", 9, false),        // before the closing fence
+        ("---\na: b\n\nc: d\n---\nT", 9, false),  // between two keys
+        ("---\na: b\n---\nT\n\nU", 15, true),     // the body after the block still has gaps
     ])
     func paragraphGapAtACursorPosition(text: String, location: Int, isGap: Bool) {
         #expect(MarkdownStyle.isParagraphGap(at: location, in: text) == isGap)

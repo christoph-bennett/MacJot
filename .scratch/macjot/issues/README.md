@@ -19,6 +19,7 @@ One file per ticket, each with its full description and acceptance criteria. Thi
 | 55 | [Sidebar button in the editor toolbar; `⋯` disabled for a Draft](55-sidebar-button-and-disabled-more-button.md) | none | done |
 | 56 | [Shortcut hint on the Frontmatter Section header](56-metadata-shortcut-hint.md) | none | done |
 | 57 | [Blank lines in frontmatter](57-blank-lines-in-frontmatter.md) | none | done |
+| 58 | [Type a new key on a fresh frontmatter line](58-edit-new-frontmatter-line.md) | 57 | done |
 
 Statuses: `ready-for-agent` (can be picked up once its blockers are done) → `done` (set only after the user's hand check).
 
