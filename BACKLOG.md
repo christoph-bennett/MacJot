@@ -5,6 +5,7 @@ Ideas and requirements not yet built. New items go to **Inbox**; when triaged th
 ## Inbox
 
 - **Make ⌥⌘I (Show Invisibles) discoverable.** MacJot is an accessory app, so the menu bar that lists the shortcut is never shown, and no control in the Capture Panel hints at it. Split off from the ⌥⌘P decision of 2026-12-02 because there is no UI element to attach a hint to.
+- **One place for "no paragraph gap in frontmatter".** The rule lives in four places (`MarkdownStyle.isParagraphGap(at:in:codeBlocks:)`, `LineNumbers`, `MarkdownEditing.newline`, the styler's frontmatter pass), and open frontmatter counts as frontmatter in `MarkdownEditing.isInFrontmatter` but not in the gap check (closed only). Idea: pass a frontmatter end into the internal `isParagraphGap(_:blankLine:codeBlocks:)` next to `codeBlocks`. From the ticket 58 retro, 2026-12-04.
 
 ## Planned
 

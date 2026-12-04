@@ -268,6 +268,20 @@ struct MarkdownEditingTests {
     func aRuleAtTheTopStaysARule(text: String) {
         #expect(MarkdownEditing.frontmatterRange(in: text) == nil)
     }
+
+    // Spec 0004 "looks like YAML" examples, each after a blank line.
+    @Test(arguments: ["tags: work", "tags:", "created_at: x", "tags:\twork"])
+    func yamlShapedLineAfterABlankKeepsTheBlock(line: String) throws {
+        let block = "---\nsource: Safari\n\n\(line)\n---"
+        let text = block + "\nTitle\n"
+        let range = try #require(MarkdownEditing.frontmatterRange(in: text))
+        #expect((text as NSString).substring(with: range) == block)
+    }
+
+    @Test(arguments: ["created at: x", "tags:work", "og:title: x", ": x"])
+    func nonYamlLineAfterABlankMakesARule(line: String) {
+        #expect(MarkdownEditing.frontmatterRange(in: "---\nsource: Safari\n\n\(line)\n---\nTitle\n") == nil)
+    }
 }
 
 /// Ticket 52: Find expands a collapsed Frontmatter Section only when its hidden
