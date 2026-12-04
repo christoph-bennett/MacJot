@@ -428,6 +428,10 @@ final class NotesFolderTests {
         #expect(try noteName(for: "---\n\nAfter a rule\nbody") == "after-a-rule.md")
     }
 
+    @Test func frontmatterWithABlankLineIsNotTheTitle() throws {
+        #expect(try noteName(for: "---\nsource: Safari\n\ncreated: today\n---\nClipped\nbody") == "clipped.md")  // spec 0004
+    }
+
     @Test func openingFrontmatterFenceIsNotAFinishedTitle() throws {
         let folder = try makeFolder()
         try folder.startDraft()

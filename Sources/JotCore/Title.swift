@@ -74,7 +74,7 @@ enum Title {
 struct NoteStructure {
     enum Frontmatter: Equatable {
         case none
-        /// `---` on the first line, no closing fence and no blank line yet: still being typed.
+        /// `---` on the first line, no closing fence yet and nothing that ends the block: still being typed.
         case open(NSRange)
         /// From the opening fence to the end of the closing `---` (or `...`).
         case closed(NSRange)
@@ -83,8 +83,13 @@ struct NoteStructure {
     let frontmatter: Frontmatter
     let titleLine: NSRange?
 
-    /// A `---` first line that a blank line ends before any closing fence is a
-    /// horizontal rule, not frontmatter; the Title is then sought after that line.
+    /// Spec 0004: a blank line inside the block ends it, making the `---` first line a
+    /// horizontal rule (the Title is then sought after that line), only when the next
+    /// non-blank line is neither the closing fence nor YAML-shaped. YAML allows blank
+    /// lines, and Return at the end of a key leaves one before the closing fence until
+    /// something is typed. A blank line right after the `---` always makes it a rule
+    /// (the Horizontal Line command inserts `---` and a blank line), and blank lines
+    /// that end the text keep an unclosed block open.
     init(_ ns: NSString) {
         var frontmatter = Frontmatter.none
         var titleLine: NSRange?
@@ -99,11 +104,12 @@ struct NoteStructure {
                 return
             }
             if inFence {
-                if trimmed == "---" || trimmed == "..." {
+                if Self.isClosingFence(trimmed) {
                     frontmatter = .closed(NSRange(location: 0, length: NSMaxRange(range)))
                     inFence = false
                     titleLine = nil
                 } else if trimmed.isEmpty {
+                    if lineIndex > 1, Self.blankLineKeepsFrontmatter(ns, after: NSMaxRange(range)) { return }
                     // A rule after all: the lines after the `---` are the body.
                     frontmatter = .none
                     inFence = false
@@ -120,5 +126,26 @@ struct NoteStructure {
         if inFence { titleLine = nil }  // still open: no Title yet
         self.frontmatter = frontmatter
         self.titleLine = titleLine
+    }
+
+    private static func isClosingFence(_ trimmed: String) -> Bool {
+        trimmed == "---" || trimmed == "..."
+    }
+
+    /// A line shaped like YAML: `key:` (then a space or the line end), an indented
+    /// line, a list entry, a comment.
+    private static let yamlShaped = #"^([^\s:]+:(\s|$)|[ \t]|- |#)"#
+
+    /// Whether a blank line ending at `location` leaves the block frontmatter: the
+    /// first non-blank line after it closes the block or is YAML-shaped, or there
+    /// is none (still being typed).
+    private static func blankLineKeepsFrontmatter(_ ns: NSString, after location: Int) -> Bool {
+        var next: String?
+        ns.enumerateSubstrings(in: NSRange(location: location, length: ns.length - location), options: .byLines) { line, _, _, stop in
+            if !(line ?? "").trimmingCharacters(in: .whitespaces).isEmpty { next = line; stop.pointee = true }
+        }
+        guard let next else { return true }
+        return isClosingFence(next.trimmingCharacters(in: .whitespaces))
+            || next.range(of: yamlShaped, options: .regularExpression) != nil
     }
 }

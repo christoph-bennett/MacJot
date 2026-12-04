@@ -5,9 +5,12 @@ Ideas and requirements not yet built. New items go to **Inbox**; when triaged th
 ## Inbox
 
 - **Make ⌥⌘I (Show Invisibles) discoverable.** MacJot is an accessory app, so the menu bar that lists the shortcut is never shown, and no control in the Capture Panel hints at it. Split off from the ⌥⌘P decision of 2026-12-02 because there is no UI element to attach a hint to.
-- **Editing the frontmatter loses its styling.** After an edit inside the expanded Frontmatter Section, the YAML looks like ordinary Note text: the section's special formatting is gone. Seen 2026-12-02 during the ticket 56 hand check. Steps to reproduce and the cause are not yet known.
 
 ## Planned
+
+Decided 2026-12-04 (grilled):
+
+- **Blank lines in frontmatter.** Return at the end of `created: …` in the expanded Frontmatter Section made the YAML look like ordinary Note text (seen 2026-12-02 during the ticket 56 hand check): a blank line before the closing fence turned the opening `---` into a horizontal line. Now a blank line ends frontmatter only when the next non-blank line is neither the closing fence nor YAML-shaped (`key:`, indented, `- `, `#`); a blank line right after the opening `---` stays a rule; an unclosed block ending in blank lines stays open. One rule for styling, the section, Title, file name, line numbers and Return. Spec 0004. → ticket 57
 
 Decided 2026-12-02 (grilled):
 

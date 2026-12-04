@@ -127,6 +127,15 @@ struct MarkdownEditingTests {
         #expect(pressReturn("---\ntags:\n- a|\n---\nT") == "---\ntags:\n- a\n|\n---\nT")
     }
 
+    // Spec 0004: a blank line inside frontmatter is still frontmatter (ADR 0004's single break).
+    @Test(arguments: [
+        ("---\ncreated: today\n|\n---\nT", "---\ncreated: today\n\n|\n---\nT"),
+        ("---\ncreated: today\n\n|", "---\ncreated: today\n\n\n|"),  // no closing fence yet
+    ])
+    func returnOnABlankLineInFrontmatterInsertsOneBreak(before: String, after: String) {
+        #expect(pressReturn(before) == after)
+    }
+
     // MARK: Backspace after a paragraph break
 
     /// Applies Backspace at the `|` in `before`; `nil` if the text view's own deletion applies.
@@ -215,6 +224,7 @@ struct MarkdownEditingTests {
         ("\n  \n# Real Title\nbody", "# Real Title"),
         ("---\ntags: [a]\n---\n\nAfter fm\n", "After fm"),
         ("---\n\nAfter a rule", "After a rule"),
+        ("---\nsource: Safari\n\ncreated: today\n---\nAfter fm\n", "After fm"),  // spec 0004
     ])
     func titleLineRangeCoversTheTitleLine(text: String, line: String) throws {
         let range = try #require(MarkdownEditing.titleLineRange(in: text))
@@ -225,6 +235,7 @@ struct MarkdownEditingTests {
     @Test func noTitleLineInBlankTextOrOpenFrontmatter() {
         #expect(MarkdownEditing.titleLineRange(in: " \n\n") == nil)
         #expect(MarkdownEditing.titleLineRange(in: "---\ntags: x\n") == nil)
+        #expect(MarkdownEditing.titleLineRange(in: "---\ntags: x\n\n") == nil)  // spec 0004: blank lines at the end keep it open
     }
 
     @Test func frontmatterRangeIncludesBothFences() throws {
@@ -232,6 +243,30 @@ struct MarkdownEditingTests {
         let range = try #require(MarkdownEditing.frontmatterRange(in: text))
         #expect((text as NSString).substring(with: range) == "---\ntags: [a]\n---")
         #expect(MarkdownEditing.frontmatterRange(in: "Title\n---\nx\n---") == nil)
+    }
+
+    // Spec 0004: a blank line ends frontmatter only when ordinary text follows it.
+    @Test(arguments: [
+        "---\ncreated: today\n\n---",                  // Return at the end of the last key
+        "---\nsource: Safari\n\ncreated: today\n---",  // between two keys
+        "---\nsource: Safari\n\n\n\ncreated: today\n---",
+        "---\ntags:\n\n  - work\n---",                  // indented
+        "---\ntags:\n\n- work\n---",                    // list entry
+        "---\nsource: Safari\n\n# a comment\n---",
+        "---\nsource: Safari\n\n...",                   // the other closing fence
+    ])
+    func blankLinesInsideKeepTheBlock(block: String) throws {
+        let text = block + "\nTitle\n"
+        let range = try #require(MarkdownEditing.frontmatterRange(in: text))
+        #expect((text as NSString).substring(with: range) == block)
+    }
+
+    @Test(arguments: [
+        "---\nIntro\n\nMore text\n\n---\n\nEnd",  // ordinary text after the blank line, a later `---` notwithstanding
+        "---\n\nsource: Safari\n---\nTitle",       // blank right after the opening `---`
+    ])
+    func aRuleAtTheTopStaysARule(text: String) {
+        #expect(MarkdownEditing.frontmatterRange(in: text) == nil)
     }
 }
 
